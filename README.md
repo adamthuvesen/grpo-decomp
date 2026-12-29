@@ -1,6 +1,6 @@
 # grpo-decomp
 
-[![MIT license](docs/badges/license.svg)](LICENSE) [![Python 3.13+](docs/badges/python.svg)](pyproject.toml)
+![License](https://img.shields.io/github/license/adamthuvesen/grpo-decomp) ![Python](https://img.shields.io/badge/python-3.13%2B-blue)
 
 When GRPO improves a model’s score, does it expand what the model can solve,
 or make it more likely to produce answers it could already find?
