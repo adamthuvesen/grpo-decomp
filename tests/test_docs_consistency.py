@@ -1,6 +1,6 @@
 """docs <-> JSON consistency guard for committed headline numbers.
 
-Every load-bearing number quoted in README / FINDINGS is derived *here* from its
+Every load-bearing number quoted in README / research guide / FINDINGS is derived *here* from its
 committed JSON artifact and asserted to appear, at quoted precision, in the prose.
 This replaces manual grep: regenerate an artifact and a stale doc number fails CI;
 edit a doc number away from its source and it fails too.
@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from scipy.stats import ttest_rel
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -91,12 +92,38 @@ _FIND_C = "results/countdown/FINDINGS.md"
 _FIND_D = "results/decontam/FINDINGS.md"
 _FIND_E = "results/esme-countdown/sampled_decomposition.md"
 _README = "README.md"
+_GUIDE = "docs/research.md"
 _PREREG = "results/preregistered-results-2026-10.md"
 
 _ESME_EFFECTS = _ESME["effects"]
 
 # (claim_id, doc, expected substring derived from the JSON above).
 _CLAIMS: list[tuple[str, str, str]] = [
+    *(
+        (
+            f"guide.{name}-paired-test",
+            _GUIDE,
+            f"p = {ttest_rel(panel['per_seed_correct_acc'], panel['per_seed_random_acc']).pvalue:.4f}",
+        )
+        for name, panel in (("gsm", _GPL), ("countdown", _CPL))
+    ),
+    *(
+        (
+            f"readme.{name}-counts",
+            _README,
+            f"| {task} | {model} | {within + beyond} | {within} | {beyond} |",
+        )
+        for name, task, model, data in (
+            ("gsm", "GSM8K", "Math-1.5B", _MECH),
+            ("cd", "Countdown", "1.5B", _MECH_CD),
+            ("cdm", "Countdown", "Math-1.5B", _MECH_CDM),
+        )
+        for within in [round(data["n_problems"] * data["frac_migrated_to_reliable"])]
+        for beyond in [round(data["n_problems"] * data["frac_new_capability"])]
+    ),
+    ("readme.cd-reach", _README, f"compared with {_pct(_CP8['base_passk'])}% for the general"),
+    ("readme.cdm-reach", _README, f"started with {_pct(_CDM['base_passk'])}% coverage"),
+    ("readme.esme", _README, f"{_pct(_ESME['arms']['correct']['sum_template_rate'])}% of samples"),
     # -- GSM8K placebo (seed-placebo-comparison.json) --
     (
         "gsm.placebo",
@@ -107,8 +134,7 @@ _CLAIMS: list[tuple[str, str, str]] = [
     (
         "readme.gsm-placebo",
         _README,
-        f"{_pct(_GPL['mean_delta'], sign=True)} pp, 95% CI "
-        f"[{_pct(_GPL['ci_low'])}, {_pct(_GPL['ci_high'])}]",
+        f"{_pct(_GPL['mean_delta'], sign=True)} [{_pct(_GPL['ci_low'])}, {_pct(_GPL['ci_high'])}]",
     ),
     (
         "xtab.gsm-placebo",
@@ -141,9 +167,9 @@ _CLAIMS: list[tuple[str, str, str]] = [
         _FIND_G,
         f"[{_pct(_GP['delta_ci_low'], sign=True)}, {_pct(_GP['delta_ci_high'], sign=True)}]",
     ),
-    ("readme.gsm-base-pass8", _README, f"base pass@8 ({_pct(_GP['base_passk'])}%)"),
-    ("readme.gsm-correct-pass1", _README, f"correct pass@1 ({_pct(_GP['mean_correct_pass1'])}%)"),
-    ("readme.gsm-delta", _README, f"{_DELTA} {_pct(_GP['delta'], sign=True)} pp"),
+    ("guide.gsm-base-pass8", _GUIDE, f"base pass@8 ({_pct(_GP['base_passk'])}%)"),
+    ("guide.gsm-correct-pass1", _GUIDE, f"sampled pass@1 ({_pct(_GP['mean_correct_pass1'])}%)"),
+    ("readme.gsm-delta", _README, f"{_pct(_GP['delta'], sign=True)} ["),
     (
         "readme.gsm-delta-ci",
         _README,
@@ -170,8 +196,8 @@ _CLAIMS: list[tuple[str, str, str]] = [
     ),
     ("cot.gsm-cot-passk", _FIND_G, f"is {_pct(_GP['base_cot_passk'])}% for base and correct"),
     (
-        "cot.readme-coverage",
-        _README,
+        "cot.guide-coverage",
+        _GUIDE,
         f"{_pct(_GP['base_chain_coverage'])}% verifiable-chain coverage",
     ),
     (
@@ -215,11 +241,11 @@ _CLAIMS: list[tuple[str, str, str]] = [
         f"{_MECH_CD['base_mean_words']:.0f} {_ARROW} {_MECH_CD['correct_mean_words']:.0f} words",
     ),
     (
-        "mech.readme-gsm-new",
-        _README,
-        f"{_pct(_MECH['frac_new_capability'])}% of the GSM8K gain is new capability",
+        "mech.guide-gsm-new",
+        _GUIDE,
+        f"{_pct(_MECH['frac_new_capability'])}% of problems on GSM8K",
     ),
-    ("mech.readme-cd-new", _README, f"{_pct(_MECH_CD['frac_new_capability'])}% on Countdown"),
+    ("mech.guide-cd-new", _GUIDE, f"{_pct(_MECH_CD['frac_new_capability'])}% on Countdown"),
     # -- Decontamination (decontam/pass8-{symbolic,platinum}.json) --
     (
         "decontam.test-base-pass8",  # the gsm8k-test reference row traces to the published panel
@@ -258,7 +284,7 @@ _CLAIMS: list[tuple[str, str, str]] = [
     # the main FINDINGS section-2 decontam bullet quotes both pass@8 envelopes
     ("decontam.gsm-sym-envelope", _FIND_G, f"{_pct(_SYM['base_passk'])}%"),
     ("decontam.gsm-plat-envelope", _FIND_G, f"{_pct(_PLAT['base_passk'])}%"),
-    ("decontam.readme-envelope", _README, f"base pass@8 holds at {_pct(_SYM['base_passk'])}%"),
+    ("decontam.guide-envelope", _GUIDE, f"base pass@8 holds at {_pct(_SYM['base_passk'])}%"),
     # -- Countdown placebo (countdown/seed-placebo-comparison.json) --
     (
         "countdown.placebo",
@@ -272,7 +298,7 @@ _CLAIMS: list[tuple[str, str, str]] = [
         f"{_pct(_CPL['mean_delta'], sign=True)} pp "
         f"[{_pct(_CPL['ci_low'])}, {_pct(_CPL['ci_high'])}]",
     ),
-    ("readme.cd-placebo-point", _README, f"{_pct(_CPL['mean_delta'], sign=True)} pp"),
+    ("readme.cd-placebo-point", _README, f"{_pct(_CPL['mean_delta'], sign=True)} ["),
     ("readme.cd-placebo-ci", _README, f"[{_pct(_CPL['ci_low'])}, {_pct(_CPL['ci_high'])}]"),
     # -- Countdown pass@8 (countdown/pass8-multiseed.json) --
     (
@@ -314,29 +340,28 @@ _CLAIMS: list[tuple[str, str, str]] = [
     (
         "readme.cd-delta",
         _README,
-        f"{_DELTA} {_pct(_CP8['delta'], sign=True)} pp, 95% CI "
-        f"[{_pct(_CP8['delta_propagated_ci_low'])}, "
-        f"{_pct(_CP8['delta_propagated_ci_high'])}]",
+        f"{_pct(_CP8['delta'], sign=True)} "
+        f"[{_pct(_CP8['delta_propagated_ci_low'])}, {_pct(_CP8['delta_propagated_ci_high'])}]",
     ),
     (
-        "readme.cd-base-correct",
-        _README,
+        "guide.cd-base-correct",
+        _GUIDE,
         f"base {_pct(_CP8['base_passk'])}% {_ARROW} correct {_pct(_CP8['mean_correct_passk'])}%",
     ),
     # The Esme result page is generated and checked as a complete artifact below.
     (
-        "esme.readme-valid_rate",
-        _README,
+        "esme.guide-valid_rate",
+        _GUIDE,
         f"{_pct(_ESME_EFFECTS['valid_rate']['mean_delta'], sign=True)} pp, 95% CI "
         f"[{_pct(_ESME_EFFECTS['valid_rate']['ci_low'], sign=True)}, "
         f"{_pct(_ESME_EFFECTS['valid_rate']['ci_high'], sign=True)}]",
     ),
     (
-        "esme.readme-sum-template",
-        _README,
+        "esme.guide-sum-template",
+        _GUIDE,
         f"{_pct(_ESME['arms']['correct']['sum_template_rate'])}% of real-reward samples",
     ),
-    ("esme.readme-sum-tasks", _README, f"solves the {_ESME['n_sum_target_problems']} tasks whose"),
+    ("esme.guide-sum-tasks", _GUIDE, f"solves the {_ESME['n_sum_target_problems']} tasks whose"),
     # -- Pre-registered follow-ups (offpolicy-placebo.json, countdown-math/) --
     *(
         (
@@ -345,12 +370,12 @@ _CLAIMS: list[tuple[str, str, str]] = [
             f"{_pct(_OFFP['mean_delta'], sign=True)} pp, 95% CI "
             f"[{_pct(_OFFP['ci_low'], sign=True)}, {_pct(_OFFP['ci_high'], sign=True)}]",
         )
-        for claim, doc in (("readme", _README), ("prereg", _PREREG))
+        for claim, doc in (("guide", _GUIDE), ("prereg", _PREREG))
     ),
     (
         "readme.cdm-delta",
         _README,
-        f"{_DELTA} {_pct(_CDM['delta'], sign=True)} pp, paired 95% CI "
+        f"{_pct(_CDM['delta'], sign=True)} "
         f"[{_pct(_CDM['delta_paired_ci_low'])}, {_pct(_CDM['delta_paired_ci_high'])}]",
     ),
     (
@@ -361,7 +386,7 @@ _CLAIMS: list[tuple[str, str, str]] = [
     ),
     ("prereg.cdm-base-pass8", _PREREG, f"| base pass@8 | 53.6% | {_pct(_CDM['base_passk'])}% |"),
     ("prereg.cdm-new", _PREREG, f"{_pct(_MECH_CDM['frac_new_capability'])}% of problems"),
-    ("readme.cdm-base-pass8", _README, f"base pass@8 is already {_pct(_CDM['base_passk'])}%"),
+    ("guide.cdm-base-pass8", _GUIDE, f"base pass@8 is already {_pct(_CDM['base_passk'])}%"),
     (
         "countdown.cdm-delta",
         _FIND_C,
