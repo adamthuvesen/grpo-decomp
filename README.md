@@ -1,5 +1,7 @@
 # grpo-decomp
 
+[![MIT license](docs/badges/license.svg)](LICENSE) [![Python 3.13+](docs/badges/python.svg)](pyproject.toml)
+
 When GRPO improves a model’s score, does it expand what the model can solve,
 or make it more likely to produce answers it could already find?
 
@@ -84,4 +86,4 @@ of samples from the correctness-reward model simply added the inputs.
 The repository includes the raw answers so you can check that shortcut.
 
 [Runbook](docs/runbook.md#reproduce-published-results) ·
-[Development](docs/development.md) · [MIT license](LICENSE)
+[Development](docs/development.md)
