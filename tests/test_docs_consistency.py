@@ -107,6 +107,13 @@ _CLAIMS: list[tuple[str, str, str]] = [
         )
         for name, panel in (("gsm", _GPL), ("countdown", _CPL))
     ),
+    ("readme.gsm-reach", _README, f"already covered {_pct(_GP['base_passk'])}%"),
+    ("readme.symbolic", _README, f"base coverage held at {_pct(_SYM['base_passk'])}%"),
+    ("readme.cd-reach", _README, f"base model covered {_pct(_CP8['base_passk'])}%"),
+    ("readme.cd-new", _README, f"{_pct(_MECH_CD['frac_new_capability'])}% of all puzzles"),
+    ("readme.cdm-reach", _README, f"started at {_pct(_CDM['base_passk'])}% coverage"),
+    ("readme.cdm-new", _README, f"only {_pct(_MECH_CDM['frac_new_capability'])}% of puzzles"),
+    ("readme.esme", _README, f"{_pct(_ESME['arms']['correct']['sum_template_rate'])}% of samples"),
     # -- GSM8K placebo (seed-placebo-comparison.json) --
     (
         "gsm.placebo",
