@@ -64,10 +64,6 @@ the classification, and a correct answer alone cannot verify the reasoning.
 3. **Grade offline** on CPU. The same saved answers support paired
    comparisons, coverage estimates and per-problem analysis.
 
-The [research guide](docs/research.md) links the data, paired tests,
-limitations and prior work. The [architecture guide](docs/architecture.md#plug-in-your-own-model-and-task)
-shows how to register another task or use a local checkpoint.
-
 ## Try it on CPU
 
 With Python 3.13+ and `uv`, run these commands from the repository root.
@@ -85,5 +81,9 @@ For a full reproduction, run `make reproduce-esme`. In this separate
 of samples from the correctness-reward model simply added the inputs.
 The repository includes the raw answers so you can check that shortcut.
 
-[Runbook](docs/runbook.md#reproduce-published-results) ·
-[Development](docs/development.md)
+## Documentation
+
+- [Research guide](docs/research.md) — Study data, paired tests, limitations and prior work.
+- [Reproduce the results](docs/runbook.md#reproduce-published-results) — Check published figures and rebuild summaries from saved answers.
+- [Add a model or task](docs/architecture.md#plug-in-your-own-model-and-task) — Use a local checkpoint or register a new task.
+- [Development guide](docs/development.md) — Find the module to change and the tests to run.
