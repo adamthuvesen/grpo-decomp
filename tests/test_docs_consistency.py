@@ -107,12 +107,22 @@ _CLAIMS: list[tuple[str, str, str]] = [
         )
         for name, panel in (("gsm", _GPL), ("countdown", _CPL))
     ),
-    ("readme.gsm-reach", _README, f"already covered {_pct(_GP['base_passk'])}%"),
-    ("readme.symbolic", _README, f"base coverage held at {_pct(_SYM['base_passk'])}%"),
-    ("readme.cd-reach", _README, f"base model covered {_pct(_CP8['base_passk'])}%"),
-    ("readme.cd-new", _README, f"{_pct(_MECH_CD['frac_new_capability'])}% of all puzzles"),
-    ("readme.cdm-reach", _README, f"started at {_pct(_CDM['base_passk'])}% coverage"),
-    ("readme.cdm-new", _README, f"only {_pct(_MECH_CDM['frac_new_capability'])}% of puzzles"),
+    *(
+        (
+            f"readme.{name}-counts",
+            _README,
+            f"| {task} | {model} | {within + beyond} | {within} | {beyond} |",
+        )
+        for name, task, model, data in (
+            ("gsm", "GSM8K", "Math-1.5B", _MECH),
+            ("cd", "Countdown", "1.5B", _MECH_CD),
+            ("cdm", "Countdown", "Math-1.5B", _MECH_CDM),
+        )
+        for within in [round(data["n_problems"] * data["frac_migrated_to_reliable"])]
+        for beyond in [round(data["n_problems"] * data["frac_new_capability"])]
+    ),
+    ("readme.cd-reach", _README, f"compared with {_pct(_CP8['base_passk'])}% for the general"),
+    ("readme.cdm-reach", _README, f"started with {_pct(_CDM['base_passk'])}% coverage"),
     ("readme.esme", _README, f"{_pct(_ESME['arms']['correct']['sum_template_rate'])}% of samples"),
     # -- GSM8K placebo (seed-placebo-comparison.json) --
     (

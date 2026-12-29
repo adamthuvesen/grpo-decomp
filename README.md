@@ -30,35 +30,28 @@ Changes are in percentage points with 95% confidence intervals.
 The original studies publish aggregates. Only the preregistered Countdown
 follow-up retains the per-problem counts needed for a paired coverage interval.
 
-## Which problems became reliable?
+## Could the base model already solve those problems?
 
-A problem counts as **reliable** when at least half the trained model’s
-samples are correct across seeds. The harness then checks whether the base
-model already had at least a 50% chance of solving it in eight tries.
+On GSM8K, **every newly reliable problem was already within reach**.
+On Countdown, the answer depended on which checkpoint we started from.
 
-### GSM8K · 1,319 math word problems
+- **Newly reliable** means accuracy on that problem rose from below 50%
+  to at least 50% of sampled answers, pooling trained runs across seeds.
+- **Within reach** means the base model had at least a 50% chance of
+  solving the problem in eight tries.
 
-The Math base model already covered **94.0%** of problems in eight tries.
-Every problem that became reliable was already within that reach.
+| Task | Qwen2.5 base | Newly reliable | Within reach | Beyond reach |
+| --- | --- | ---: | ---: | ---: |
+| GSM8K | Math-1.5B | 94 | 94 | **0** |
+| Countdown | 1.5B | 113 | 92 | **21** |
+| Countdown | Math-1.5B | 65 | 64 | **1** |
 
-On [GSM-Symbolic](results/decontam/FINDINGS.md), which changes the
-numbers in the questions, base coverage held at 90.8%.
+**Why the gap on Countdown?** On the same 192 puzzles, the Math checkpoint
+started with 84.8% coverage, compared with 53.6% for the general model.
+That left less room to expand. The Math run had no random-reward placebo.
 
-### Countdown · 192 arithmetic puzzles
-
-The model must combine a set of numbers to reach a target. The general
-base model covered **53.6%** of puzzles. After training, 10.9% of all
-puzzles were reliable despite falling below the base coverage threshold.
-
-### What if both tasks use the same model?
-
-The follow-up repeated Countdown with the Math checkpoint used for GSM8K.
-It started at 84.8% coverage. Coverage still grew, but only 0.5% of puzzles
-were both reliable after training and below the threshold before it.
-
-This comparison lacked a random-reward arm. A larger sampling budget could
-also change which problems count as reachable. Correct final answers alone
-cannot establish that the reasoning was sound.
+“Beyond reach” depends on the eight-try budget. More samples could change
+the classification, and a correct answer alone cannot verify the reasoning.
 
 ## How the harness works
 
