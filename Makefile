@@ -1,6 +1,5 @@
 .DEFAULT_GOAL := check
-.NOTPARALLEL: check slow
-.PHONY: help install sync-check fix lint imports typecheck test test-integration verify-gpu check slow verify demo figures completion-schema results-check aggregate study-plan study-validate reproduce-esme
+.PHONY: help install sync-check fix lint imports typecheck test test-slow test-integration verify-gpu check slow verify demo figures completion-schema results-check aggregate study-plan study-validate reproduce-esme
 
 RUN := uv run --locked --offline --no-sync
 
@@ -38,9 +37,14 @@ test-integration:  ## Run network and real transformers tests, with required dep
 verify-gpu:  ## Run real local vLLM generation, fail when GPU prerequisites are absent
 	$(RUN) pytest tests/integration/test_gpu.py -m gpu
 
-check: sync-check lint imports typecheck test  ## Fast offline gate, the first CI job
+# Finish syncing the environment before parallel readers start.
+check: sync-check  ## Fast offline gate
+	$(MAKE) lint imports typecheck test
 
-slow: check results-check  ## Full offline gate: fast lane, result reproduction, installed wheel
+slow: check  ## Full offline gate: fast lane, result reproduction, installed wheel
+	$(MAKE) results-check test-slow
+
+test-slow:  ## Run the slow offline tests, including the installed wheel
 	$(RUN) pytest -m slow
 
 verify:  ## Drive the real CLI and Modal launcher on CPU (ARGS=all|list|control|<drive>)

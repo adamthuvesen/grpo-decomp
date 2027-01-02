@@ -8,7 +8,7 @@ Read [docs/architecture.md](docs/architecture.md) for what goes where before you
 ```bash
 make fix            # auto-format + safe lint fixes
 make install        # CPU env: data, rewards, eval, stats, reports
-make check          # fast offline gate: lock, lint, imports, types, fast tests (first CI job)
+make check          # fast offline gate: lock, lint, imports, types, fast tests
 make slow           # check + result reproduction + installed-wheel smoke (CI matrix)
 make demo           # score committed mini CompletionSets; no model load
 make help           # focused checks and study commands
