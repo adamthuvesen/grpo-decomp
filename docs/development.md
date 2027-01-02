@@ -1,10 +1,12 @@
 # Development and verification
 
 Start with `make install`, then `make help`. Installation may access the network.
-`make check` is the fast offline gate and the first CI job. `make slow` adds slow work:
+`make check` is the fast offline gate. `make slow` adds slow work:
 result reproduction, figures, and the installed-wheel smoke. Both use the lockfile and run
-without network access after installation. CI runs `make slow` on macOS and Linux with
-Python 3.13.
+without network access after installation. CI runs `make -j3 slow` once per platform on macOS and Linux
+with Python 3.13. After the environment sync, lint, imports, types and fast tests can
+overlap. Once they pass, reproduction and slow tests use separate temporary outputs
+and can run together. The CLI drives and their negative control follow on both platforms.
 
 ## Ownership and focused changes
 
